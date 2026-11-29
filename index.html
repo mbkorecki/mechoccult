@@ -7,6 +7,18 @@
 <meta content="Machine Occultism by M. B. Korecki" name="description"/>
 <title>Machine Occultism</title>
 <link href="style.css?v=36" rel="stylesheet"/>
+<style>
+.contact-inscription{display:block;width:max-content;max-width:100%;margin:16px 0 0;cursor:default;-webkit-user-select:none;user-select:none;position:relative;min-height:30px}
+.contact-inscription .plain{font-family:Kurier, sans-serif;white-space:nowrap}
+.contact-inscription .contact-ink{grid-area:1/1;opacity:0;pointer-events:none;max-width:100%;height:30px;transition:opacity .23s ease}
+.contact-inscription{display:grid;place-items:center;width:210px;max-width:100%}
+.contact-inscription .plain{display:none}
+.contact-inscription.is-visible .glyphs{opacity:0}
+.contact-inscription.is-visible .contact-ink{opacity:1}
+.contact-inscription:not(.is-visible) .glyphs{opacity:1}
+.contact-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.contact-row .contact-inscription{margin:0;width:210px;max-width:100%;}
+</style>
 </head>
 <body>
 <main>
@@ -79,7 +91,9 @@
 <p>Physical edition<br/>Available soon.<br/><span style="filter:blur(4px);user-select:none;" aria-hidden="true">¥•,•••</span></p>
 <p class="edition-specs">100 pages · Offset printed<br/>Text: Cream Book Paper 72.5 kg<br/>Cover: High Mckinley Post 200 kg</p>
 <a href="https://mbkorecki.github.io/" id="order">About the author ↗</a>
+<div class="contact-row"><span>Contact:</span><span id="contact-inscription" class="cipher contact-inscription" data-plain="correspondence" tabindex="0" aria-label="Correspondence"></span></div>
 <p id="order-note">Ordering details to be announced.</p>
+
 </div>
 <div class="edition-marks">
 <span aria-label="Decipher inscription: in silica" class="cipher" data-plain="in silica" tabindex="0"></span>
@@ -95,5 +109,50 @@
 </div>
 </main>
 <script src="site.js"></script>
+<script>
+(() => {
+  const el = document.getElementById('contact-inscription');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'contact-ink';
+  canvas.setAttribute('aria-hidden','true');
+  el.append(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const encoded = [62, 1, 22, 238, 248, 203, 218, 191, 183, 152, 189, 126, 109, 95, 53, 61, 13, 90, 232, 243];
+  let generation = 0;
+  function reveal(event) {
+    if (!event.isTrusted) return;
+    const token = ++generation;
+    const value = encoded.map((n,i) => String.fromCharCode(n ^ ((83+i*17)%256))).join('');
+    const paint = () => {
+      if (token !== generation) return;
+      const w = Math.min(210, el.clientWidth || 210), h = 30;
+      const scale = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.ceil(w*scale); canvas.height = Math.ceil(h*scale);
+      canvas.style.width = w+'px';
+      ctx.setTransform(scale,0,0,scale,0,0);
+      ctx.font = '14px Kurier, sans-serif'; ctx.fillStyle = '#000';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(value,w/2,h/2,w-4);
+      el.setAttribute('aria-label', 'Correspondence: '+value);
+      el.classList.add('is-visible');
+    };
+    paint();
+    if(document.fonts) document.fonts.ready.then(paint);
+  }
+  function conceal() {
+    ++generation;
+    el.classList.remove('is-visible');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    el.setAttribute('aria-label','Correspondence');
+  }
+  el.addEventListener('pointerenter',reveal);
+  el.addEventListener('pointerleave',() => {if(document.activeElement !== el) conceal();});
+  el.addEventListener('focus',reveal);
+  el.addEventListener('blur',conceal);
+  el.addEventListener('pointerdown',e => {if(e.pointerType==='touch'){el.focus();reveal(e);}});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+</script>
 </body>
 </html>

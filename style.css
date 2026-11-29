@@ -257,3 +257,19 @@ main{position:relative}
  .folio-two #text.reading > .copy { order: 0 !important; }
  .folio-two #text.reading > .fulu-aside { order: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
 }
+
+/* Edge-to-edge photographic mosaic. Paired widths follow the original aspect ratios. */
+.edition-gallery{display:flex;flex-direction:column;gap:3px;margin:28px 0 0;position:relative}
+.edition-gallery img{display:block;width:100%;height:auto;min-width:0;mix-blend-mode:normal}
+.mosaic-row{display:grid;gap:3px;align-items:start;min-width:0}
+.mosaic-interior{grid-template-columns:minmax(0,.75fr) minmax(0,1.309090909fr)}
+.mosaic-final{grid-template-columns:minmax(0,1.333333333fr) minmax(0,.75fr)}
+.edition .edition-specs{font-size:13px;line-height:1.65;margin:16px 0}
+@media(max-width:640px){.edition-gallery{gap:2px;margin-top:22px}.mosaic-row{gap:2px}}
+
+/* Compact three-row mosaic, native aspect ratios. */
+.edition-gallery{width:100%;max-width:none;margin:28px 0 0;}
+.edition-gallery .mosaic-1{grid-template-columns:minmax(0,1.3333333333fr) minmax(0,0.7500000000fr)}
+.edition-gallery .mosaic-2{grid-template-columns:minmax(0,0.7500000000fr) minmax(0,1.3090909091fr)}
+.edition-gallery .mosaic-3{grid-template-columns:minmax(0,2.4357239513fr) minmax(0,1.3333333333fr)}
+@media(max-width:640px){.edition-gallery{margin:22px auto 0}}
